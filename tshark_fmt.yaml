@@ -1,0 +1,40 @@
+input:
+  stdin: {}
+
+pipeline:
+  processors:
+    # 1. Combine multiple JSON fields into a unique grouping key
+    - bloblang: |
+        root.key = this.source_ip + ":" +
+                   this.dest_ip + ":" +
+                   string(this.dest_port) + ":" +
+                   this.protocol
+        root.length = this.length
+
+    # 2. Perform windowed aggregation every 10 seconds
+    - window:
+        period: "10s"
+        # Group by the composite key created above
+        keys: ["key"]
+        metadata_include: true
+
+        # Aggregators run on each group
+        # Count how many messages per key
+        aggregator:
+          combine:
+            count: {}         # how many events
+            sum:
+              value: length   # sum of the "length" field
+
+    # 3. Format the aggregated result as a JSON object
+    - bloblang: |
+        root = {
+          "key": meta("key"),
+          "count": this.count,
+          "total_length": this.sum
+        }
+
+output:
+  stdout:
+    codec: lines
+

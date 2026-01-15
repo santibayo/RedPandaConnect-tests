@@ -1,0 +1,25 @@
+#!/bin/bash
+tshark -i lo -T  fields \
+  -E header=y \
+  -E separator=, \
+  -E quote=d \
+  -e ip.src \
+  -e ip.dst \
+  -e frame.number \
+  -e frame.len \
+  -e frame.time_epoch \
+  -e dns.qry.name \
+  -e dns.qry.type \
+  -e dns.qry.class \
+  -e dns.count.queries \
+  -e dns.flags.rcode \
+  -e dns.flags.response \
+  -e dns.resp.name \
+  -e dns.resp.type \
+  -e dns.resp.class \
+  -e dns.count.answers \
+  -e dns.resp.len \
+  -e _ws.col.Protocol \
+  -e ip.geoip.dst_country \
+  -e ip.geoip.dst_city \
+  -Y "dns"
